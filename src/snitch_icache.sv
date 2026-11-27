@@ -536,7 +536,7 @@ for(genvar i = 0; i<NR_FETCH_PORTS; i++)
   end
 
 logic l0_to_bypass_correctable_error;
-logic l0_to_bypass_uncorrectable_error_o;
+logic l0_to_bypass_uncorrectable_error;
 
 l0_to_bypassTMR #(.CFG(CFG)) i_l0_to_bypass (
     .clk_i(clk_d2_i),
@@ -2037,19 +2037,39 @@ for(genvar i = 0; i<CFG.NR_FETCH_PORTS; i++)
     assign in_error_oC[i] = rsp_qC[i][0];
   end
 
-always_ff @( posedge clk_iA )
+always_ff @( posedge clk_iA or negedge rst_niA )
   begin
-    rsp_qA <= rsp_nextVotedA;
+    if (!rst_niA)
+      begin
+        rsp_qA <= '0;
+      end
+    else
+      begin
+        rsp_qA <= rsp_nextVotedA;
+      end
   end
 
-always_ff @( posedge clk_iB )
+always_ff @( posedge clk_iB or negedge rst_niB )
   begin
-    rsp_qB <= rsp_nextVotedB;
+    if (!rst_niB)
+      begin
+        rsp_qB <= '0;
+      end
+    else
+      begin
+        rsp_qB <= rsp_nextVotedB;
+      end
   end
-
-always_ff @( posedge clk_iC )
+  always_ff @( posedge clk_iC or negedge rst_niC )
   begin
-    rsp_qC <= rsp_nextVotedC;
+    if (!rst_niC)
+      begin
+        rsp_qC <= '0;
+      end
+    else
+      begin
+        rsp_qC <= rsp_nextVotedC;
+      end
   end
 
 always_ff @( posedge clk_iA or negedge rst_niA )

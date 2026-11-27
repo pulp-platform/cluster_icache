@@ -434,9 +434,9 @@ if (CFG.L0_DATA_PARITY_BITS>0)
         assign hit_prefetchB[i] = tagB[i].vld& (tagB[i].tag[CFG.L0_TAG_WIDTH - 1:0]==addr_tag_prefetchB) ;
         assign hit_prefetchC[i] = tagC[i].vld& (tagC[i].tag[CFG.L0_TAG_WIDTH - 1:0]==addr_tag_prefetchC) ;
       end
-    assign hit_anyA = | (hitA&&~data_parity_error_vectA) ;
-    assign hit_anyB = | (hitB&&~data_parity_error_vectB) ;
-    assign hit_anyC = | (hitC&&~data_parity_error_vectC) ;
+    assign hit_anyA = | (hitA&~data_parity_error_vectA) ;
+    assign hit_anyB = | (hitB&~data_parity_error_vectB) ;
+    assign hit_anyC = | (hitC&~data_parity_error_vectC) ;
   end
 
 else
@@ -926,19 +926,40 @@ assign pending_line_refill_dA = evict_reqA ? evict_strbA : (pending_line_refill_
 assign pending_line_refill_dB = evict_reqB ? evict_strbB : (pending_line_refill_qB & ~validate_strbB); // drop pending once validated so invalid+pending only means a refill in flight
 assign pending_line_refill_dC = evict_reqC ? evict_strbC : (pending_line_refill_qC & ~validate_strbC); // drop pending once validated so invalid+pending only means a refill in flight
 
-always_ff @( posedge clk_iA )
+always_ff @( posedge clk_iA or negedge rst_niA )
   begin
-    pending_line_refill_qA <= pending_line_refill_dVotedA;
+    if (!rst_niA)
+      begin
+        pending_line_refill_qA <= '0;
+      end
+    else
+      begin
+        pending_line_refill_qA <= pending_line_refill_dVotedA;
+      end
   end
 
-always_ff @( posedge clk_iB )
+always_ff @( posedge clk_iB or negedge rst_niB )
   begin
-    pending_line_refill_qB <= pending_line_refill_dVotedB;
+    if (!rst_niB)
+      begin
+        pending_line_refill_qB <= '0;
+      end
+    else
+      begin
+        pending_line_refill_qB <= pending_line_refill_dVotedB;
+      end
   end
 
-always_ff @( posedge clk_iC )
+always_ff @( posedge clk_iC or negedge rst_niC )
   begin
-    pending_line_refill_qC <= pending_line_refill_dVotedC;
+    if (!rst_niC)
+      begin
+        pending_line_refill_qC <= '0;
+      end
+    else
+      begin
+        pending_line_refill_qC <= pending_line_refill_dVotedC;
+      end
   end
 
 always_ff @( posedge clk_iA or negedge rst_niA )
@@ -1417,7 +1438,7 @@ always_comb
     icache_events_oA.l0_prefetch = prefetcher_outA.vld;
     icache_events_oA.l0_double_hit = hit_anyA&~hit_early_is_onehotA&in_valid_iA;
     icache_events_oA.l0_stall = !in_ready_oA&in_valid_iA;
-    icache_events_oA.l0_tag_parity_error = |tag_parity_error_vectA||invalid_tag_parity_error_vectA;
+    icache_events_oA.l0_tag_parity_error = (|tag_parity_error_vectA) | (|invalid_tag_parity_error_vectA);
     icache_events_oA.l0_data_parity_error = |data_parity_error_vectA;
   end
 
@@ -1429,7 +1450,7 @@ always_comb
     icache_events_oB.l0_prefetch = prefetcher_outB.vld;
     icache_events_oB.l0_double_hit = hit_anyB&~hit_early_is_onehotB&in_valid_iB;
     icache_events_oB.l0_stall = !in_ready_oB&in_valid_iB;
-    icache_events_oB.l0_tag_parity_error = |tag_parity_error_vectB||invalid_tag_parity_error_vectB;
+    icache_events_oB.l0_tag_parity_error = (|tag_parity_error_vectB) | (|invalid_tag_parity_error_vectB);
     icache_events_oB.l0_data_parity_error = |data_parity_error_vectB;
   end
 
@@ -1441,7 +1462,7 @@ always_comb
     icache_events_oC.l0_prefetch = prefetcher_outC.vld;
     icache_events_oC.l0_double_hit = hit_anyC&~hit_early_is_onehotC&in_valid_iC;
     icache_events_oC.l0_stall = !in_ready_oC&in_valid_iC;
-    icache_events_oC.l0_tag_parity_error = |tag_parity_error_vectC||invalid_tag_parity_error_vectC;
+    icache_events_oC.l0_tag_parity_error = (|tag_parity_error_vectC) | (|invalid_tag_parity_error_vectC);
     icache_events_oC.l0_data_parity_error = |data_parity_error_vectC;
   end
 

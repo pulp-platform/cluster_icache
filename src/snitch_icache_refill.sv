@@ -122,6 +122,9 @@ logic [CFG.PENDING_IW + AddrQueueDepth:0] queue_data_iC;
 logic [CFG.PENDING_IW + AddrQueueDepth:0] queue_data_oA;
 logic [CFG.PENDING_IW + AddrQueueDepth:0] queue_data_oB;
 logic [CFG.PENDING_IW + AddrQueueDepth:0] queue_data_oC;
+logic fifo_tmr_fault_oA;
+logic fifo_tmr_fault_oB;
+logic fifo_tmr_fault_oC;
 
 rel_fifo #(.Depth(TransactionQueueDepth), .DataWidth(CFG.PENDING_IW + AddrQueueDepth + 1)) i_fifo_id_queueA (
     .clk_i(clk_iA),
