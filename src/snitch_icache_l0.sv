@@ -481,10 +481,14 @@ assign missB = ~hit_anyB&in_valid_iB&~pending_refill_qB;
 assign missC = ~hit_anyC&in_valid_iC&~pending_refill_qC;
 logic clk_inv;
 
-tc_clk_inverter i_clk_inv (
-    .clk_i(clk_i),
-    .clk_o(clk_inv)
-  );
+// Inverted clock, only needed by the early-latch clock gates
+if (CFG.EARLY_LATCH)
+  begin : gen_clk_inv
+    tc_clk_inverter i_clk_inv (
+        .clk_i(clk_i),
+        .clk_o(clk_inv)
+      );
+  end
 if (CFG.L0_DATA_PARITY_BITS>0)
   begin : gen_tag_array_reliable
     logic [CFG.L0_DATA_PARITY_BITS - 1:0] data_parity;
