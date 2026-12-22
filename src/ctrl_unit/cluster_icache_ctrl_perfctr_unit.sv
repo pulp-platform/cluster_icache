@@ -64,8 +64,8 @@ module cluster_icache_ctrl_perfctr_unit import snitch_icache_pkg::*; #(
     counters_reg[1].de = reg2hw.enable_counters.q & l1_events_i.l1_hit;
     counters_reg[2].de = reg2hw.enable_counters.q & l1_events_i.l1_stall;
     counters_reg[3].de = reg2hw.enable_counters.q & l1_events_i.l1_handler_stall;
-    counters_reg[5].de = reg2hw.enable_counters.q & l1_events_i.l1_tag_parity_error;
-    counters_reg[6].de = reg2hw.enable_counters.q & l1_events_i.l1_data_parity_error;
+    counters_reg[4].de = reg2hw.enable_counters.q & l1_events_i.l1_tag_parity_error;
+    counters_reg[5].de = reg2hw.enable_counters.q & l1_events_i.l1_data_parity_error;
 
     // for (int unsigned i = 0; i < NR_FETCH_PORTS; i++) begin
     //   counters_reg[NumL1Events + i*NumL0Events + 0].de = reg2hw.enable_counters.q &
