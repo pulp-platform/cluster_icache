@@ -15,7 +15,7 @@
   param_list: [
     { name: "NumCores",
       desc: "Number of cores",
-      default: "8"
+      default: "2"
     },
     { name: "NumL0Events",
       desc: "Number of L0 events",
@@ -23,11 +23,11 @@
     },
     { name: "NumL1Events",
       desc: "Number of L1 events",
-      default: "6"
+      default: "7"
     },
     { name: "NumAvailableCounters",
       desc: "Number of available counters",
-      default: "62" // NumL1Events + NumCores * NumL0Events
+      default: "21" // NumL1Events + NumCores * NumL0Events
     },
   ],
 
